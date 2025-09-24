@@ -17,7 +17,7 @@ const websocketSlice = createSlice({
       state.messages.push(action.payload);
     },
     setError: (state, action) => {
-      state.error = action.payload;
+      state.error = action.payload ? action.payload.message || 'WebSocket error occurred' : null;
     },
     clearMessages: (state) => {
       state.messages = [];

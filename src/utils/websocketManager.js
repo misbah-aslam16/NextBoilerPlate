@@ -1,3 +1,6 @@
+import store from '../store/store';
+import { setConnected, setError } from '../store/slices/websocketSlice';
+
 class WebSocketManager {
   constructor() {
     if (WebSocketManager.instance) {
@@ -14,7 +17,8 @@ class WebSocketManager {
     }
     this.socket = new WebSocket(url);
     this.socket.onopen = () => {
-      console.log('WebSocket connected');
+      console.log(`WebSocket connected to ${url}`);
+      store.dispatch(setConnected(true));
       this.notifyListeners('open', null);
     };
     this.socket.onmessage = (event) => {
@@ -23,10 +27,12 @@ class WebSocketManager {
     };
     this.socket.onclose = () => {
       console.log('WebSocket disconnected');
+      store.dispatch(setConnected(false));
       this.notifyListeners('close', null);
     };
     this.socket.onerror = (error) => {
       console.error('WebSocket error:', error);
+      store.dispatch(setError(error));
       this.notifyListeners('error', error);
     };
   }

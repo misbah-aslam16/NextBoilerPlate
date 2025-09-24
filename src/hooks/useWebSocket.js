@@ -7,6 +7,14 @@ export const useWebSocket = () => {
   const dispatch = useDispatch();
   const { isConnected, messages, error } = useSelector((state) => state.websocket);
 
+  const connect = (url) => {
+    websocketManager.connect(url);
+  };
+
+  const disconnect = () => {
+    websocketManager.disconnect();
+  };
+
   const sendMessage = (data) => {
     websocketManager.send(data);
   };
@@ -25,6 +33,8 @@ export const useWebSocket = () => {
     isConnected,
     messages,
     error,
+    connect,
+    disconnect,
     sendMessage,
     clearMessages: clearMessagesAction,
   };

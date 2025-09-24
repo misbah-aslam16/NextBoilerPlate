@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useWebSocket } from '../../hooks/useWebSocket';
 import { io } from 'socket.io-client';
 
 export default function Dashboard() {
@@ -12,6 +13,7 @@ export default function Dashboard() {
   const router = useRouter();
   const [socket, setSocket] = useState(null);
   const [notifications, setNotifications] = useState([]);
+  const { isConnected, messages, error, connect, disconnect, sendMessage } = useWebSocket();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -75,6 +77,43 @@ export default function Dashboard() {
                 </ul>
               </div>
             )}
+          </div>
+          <div className="mt-8 border-4 border-dashed border-gray-200 rounded-lg p-4">
+            <h2 className="text-lg font-medium text-gray-900 mb-4">WebSocket Testing</h2>
+            <div className="mb-4">
+              <button
+                onClick={() => connect('ws://echo.websocket.org')}
+                className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 mr-2"
+              >
+                Connect to Test Server
+              </button>
+              <button
+                onClick={disconnect}
+                className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 mr-2"
+              >
+                Disconnect
+              </button>
+              <button
+                onClick={() => sendMessage({ message: 'Hello WebSocket!' })}
+                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+              >
+                Send Message
+              </button>
+            </div>
+            <div className="text-gray-600">
+              <p>Connected: {isConnected ? 'Yes' : 'No'}</p>
+              {error && <p className="text-red-600">Error: {error}</p>}
+              {messages.length > 0 && (
+                <div>
+                  <h3 className="text-md font-medium text-gray-900">Messages:</h3>
+                  <ul className="list-disc list-inside">
+                    {messages.map((msg, index) => (
+                      <li key={index} className="text-gray-600">{JSON.stringify(msg)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
